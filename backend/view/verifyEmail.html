@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Verification</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f9;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .container {
+        background: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 400px;
+      }
+
+      h1 {
+        color: #3498db;
+        margin-bottom: 20px;
+      }
+
+      #status {
+        font-size: 16px;
+        color: #555;
+        margin-top: 10px;
+      }
+
+      .success {
+        color: #27ae60;
+        font-weight: bold;
+      }
+
+      .warning {
+        color: #f39c12;
+        font-weight: bold;
+      }
+
+      .error {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        display: block;
+        margin: 20px auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Email Verification</h1>
+      <div class="loader" id="loader"></div>
+      <p id="status">Verifying your email...</p>
+    </div>
+
+    <script>
+      function getUrlParameter(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+      }
+
+      const token = getUrlParameter("token");
+      const statusElement = document.getElementById("status");
+      const loader = document.getElementById("loader");
+
+      async function verifyEmail() {
+        const token = getUrlParameter("token");
+        const userType = getUrlParameter("userType"); // Extract userType from URL
+        const statusElement = document.getElementById("status");
+        const loader = document.getElementById("loader");
+
+        if (!token || !userType) {
+          loader.style.display = "none";
+          statusElement.innerText = "Invalid verification link!";
+          statusElement.classList.add("error");
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            "http://localhost:8082/api/users/auth/verifyEmail",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ token, userType }), // Send token + userType
+            }
+          );
+
+          const data = await response.json();
+
+          loader.style.display = "none"; // Hide loader after verification
+
+          if (!response.ok) {
+            throw new Error(data.message || "Email verification failed.");
+          }
+
+          // Handle different responses
+          if (data.message.includes("already verified")) {
+            statusElement.innerText = data.message;
+            statusElement.classList.add("warning"); // Yellow for already verified
+          } else {
+            statusElement.innerText = data.message;
+            statusElement.classList.add("success"); // Green for success
+          }
+        } catch (error) {
+          loader.style.display = "none";
+          statusElement.innerText =
+            error.message || "An error occurred while verifying the email.";
+          statusElement.classList.add("error");
+          console.error("Verification error:", error);
+        }
+      }
+
+      window.onload = verifyEmail;
+    </script>
+  </body>
+</html>

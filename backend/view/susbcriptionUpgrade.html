@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subscription Upgrade</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f9;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .container {
+        background: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 800px;
+        width: 100%;
+      }
+
+      h1 {
+        color: #3498db;
+        margin-bottom: 20px;
+      }
+
+      .plans-container {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .plan {
+        border: 2px solid #3498db;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: left;
+        flex: 1;
+        background-color: #f0f7ff;
+        position: relative;
+      }
+
+      .plan.premium {
+        border-color: #9b59b6;
+        background-color: #f5eef8;
+      }
+
+      .plan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .plan-name {
+        font-weight: bold;
+        font-size: 22px;
+        color: #333;
+      }
+
+      .plan.premium .plan-name {
+        color: #9b59b6;
+      }
+
+      .plan-price {
+        font-size: 24px;
+        font-weight: bold;
+        color: #3498db;
+      }
+
+      .plan.premium .plan-price {
+        color: #9b59b6;
+      }
+
+      .plan-duration {
+        font-size: 14px;
+        color: #777;
+        display: block;
+        margin-top: 5px;
+      }
+
+      .plan-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .plan-features li {
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+      }
+
+      .plan-features li:before {
+        content: "✓";
+        color: #27ae60;
+        margin-right: 8px;
+        font-weight: bold;
+      }
+
+      .payment-form {
+        margin-top: 30px;
+        text-align: left;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #555;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 16px;
+      }
+
+      button {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 20px;
+        transition: background-color 0.3s;
+      }
+
+      button:hover {
+        background-color: #2980b9;
+      }
+
+      button.premium {
+        background-color: #9b59b6;
+      }
+
+      button.premium:hover {
+        background-color: #8e44ad;
+      }
+
+      .error {
+        color: #e74c3c;
+        margin-top: 10px;
+      }
+
+      .success {
+        color: #27ae60;
+        margin-top: 10px;
+      }
+
+      .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+        display: none;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      #status-message {
+        margin-top: 20px;
+        padding: 10px;
+        border-radius: 4px;
+      }
+
+      .status-success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+
+      .status-error {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+
+      .recommended-badge {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background-color: #e74c3c;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .plan-selector {
+        display: flex;
+        margin-bottom: 20px;
+      }
+
+      .plan-option {
+        flex: 1;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        border: 1px solid #ddd;
+        background-color: #f9f9f9;
+      }
+
+      .plan-option.active {
+        background-color: #3498db;
+        color: white;
+        border-color: #3498db;
+      }
+
+      .plan-option.active.premium {
+        background-color: #9b59b6;
+        border-color: #9b59b6;
+      }
+
+      /* Modal styles */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        max-width: 500px;
+        width: 90%;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .close-modal {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        font-size: 24px;
+        cursor: pointer;
+        color: #aaa;
+      }
+
+      .close-modal:hover {
+        color: #333;
+      }
+
+      .subscription-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        text-align: left;
+      }
+
+      .subscription-table th,
+      .subscription-table td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .subscription-table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+      }
+
+      .already-subscribed {
+        background-color: #f8f9fa;
+        padding: 30px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .already-subscribed h2 {
+        color: #28a745;
+        margin-bottom: 15px;
+      }
+
+      .already-subscribed p {
+        font-size: 18px;
+        margin-bottom: 20px;
+      }
+
+      .check-icon {
+        font-size: 60px;
+        color: #28a745;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="main-container">
+      <h1>Upgrade Your Subscription</h1>
+      <p id="store-info">Loading store information...</p>
+
+      <!-- Already subscribed view (initially hidden) -->
+      <div id="already-subscribed" class="already-subscribed hidden">
+        <div class="check-icon">✓</div>
+        <h2>Already Subscribed!</h2>
+        <p id="already-subscribed-message">
+          Your store is already subscribed to a plan.
+        </p>
+        <p>You have access to all features included in your plan.</p>
+      </div>
+
+      <!-- Upgrade view (shown if not subscribed) -->
+      <div id="upgrade-view">
+        <div class="plan-selector">
+          <div
+            class="plan-option active"
+            id="basic-option"
+            onclick="selectPlan('basic')"
+          >
+            Basic Plan
+          </div>
+          <div
+            class="plan-option"
+            id="premium-option"
+            onclick="selectPlan('premium')"
+          >
+            Premium Plan
+          </div>
+        </div>
+
+        <div class="plans-container">
+          <!-- Basic Plan -->
+          <div class="plan" id="basic-plan">
+            <div class="plan-header">
+              <span class="plan-name">Basic Plan</span>
+              <div>
+                <span class="plan-price">Nu. 500</span>
+                <span class="plan-duration">per month</span>
+              </div>
+            </div>
+            <div id="basic-plan-features-container">
+              <ul class="plan-features">
+                <!-- <li>Add Products</li> -->
+                <!-- <li>Manage Inventory</li> -->
+                <li>Add Salesperson (Limited to 1)</li>
+                <li>Basic Analytics</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Premium Plan (initially hidden) -->
+          <div class="plan premium hidden" id="premium-plan">
+            <div class="recommended-badge">Recommended</div>
+            <div class="plan-header">
+              <span class="plan-name">Premium Plan</span>
+              <div>
+                <span class="plan-price">Nu. 1000</span>
+                <span class="plan-duration">per month</span>
+              </div>
+            </div>
+            <div id="premium-plan-features-container">
+              <ul class="plan-features">
+                <!-- <li>Add Unlimited Products</li> -->
+                <!-- <li>Advanced Inventory Management</li> -->
+                <li>Add Unlimited Salespersons</li>
+                <li>Advanced Analytics</li>
+                <li>Enable/Disable Business</li>
+                <li>Enable/Disable Salespersons</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-form">
+          <h2>Payment Information</h2>
+          <p>This is a mock payment form.</p>
+
+          <div class="form-group">
+            <label for="card-number">Card Number</label>
+            <input
+              type="text"
+              id="card-number"
+              placeholder="9872 8723 7862"
+              value="9827 0034 8734"
+              readonly
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="expiry">Expiry Date</label>
+            <input
+              type="text"
+              id="expiry"
+              placeholder="MM/YY"
+              value="12/25"
+              readonly
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cvc">CVC</label>
+            <input
+              type="text"
+              id="cvc"
+              placeholder="123"
+              value="123"
+              readonly
+            />
+          </div>
+
+          <button id="basic-button" onclick="processPayment('basic')">
+            Upgrade to Basic Plan
+          </button>
+          <button
+            id="premium-button"
+            class="premium hidden"
+            onclick="processPayment('premium')"
+          >
+            Upgrade to Premium Plan
+          </button>
+
+          <div id="status-message" class="hidden"></div>
+          <div class="loader" id="loader"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modal-title" style="color: #28a745">
+          Subscription Upgraded Successfully!
+        </h2>
+        <p id="modal-message">Your store has been successfully upgraded.</p>
+
+        <table class="subscription-table">
+          <tr>
+            <th>Plan</th>
+            <td id="modal-plan-name">Basic Plan</td>
+          </tr>
+          <tr>
+            <th>Price</th>
+            <td id="modal-plan-price">Nu. 500/month</td>
+          </tr>
+          <tr>
+            <th>Status</th>
+            <td style="color: #28a745">Active</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // Get URL parameters
+      function getUrlParameter(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+      }
+
+      const token = getUrlParameter("token");
+      const storeID = getUrlParameter("storeID");
+      let storeData = null;
+      let selectedPlan = "basic";
+
+      // Validate token and storeID
+      if (!token || !storeID) {
+        document.getElementById("store-info").innerHTML =
+          "Invalid upgrade link. Please check your email and try again.";
+        document.getElementById("upgrade-view").style.display = "none";
+      } else {
+        // Fetch store information
+        fetchStoreInfo();
+      }
+
+      // Fetch store information
+      async function fetchStoreInfo() {
+        try {
+          const response = await fetch(
+            `http://localhost:8082/api/subscription/verify-upgrade-token`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ token, storeID }),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to verify upgrade token");
+          }
+
+          storeData = data.storeDetails;
+
+          // Set store name in the header
+          document.getElementById(
+            "store-info"
+          ).innerHTML = `Store: <strong>${storeData.storeName}</strong>`;
+
+          // Check if store has a paid subscription (not a trial)
+          // We need to explicitly check for subscription IDs 2 (Basic) or 3 (Premium)
+          const hasPaidSubscription =
+            storeData.isSubscribed &&
+            (storeData.subscriptionID === 2 || storeData.subscriptionID === 3);
+
+          // Check if the subscription name contains "Trial" (case insensitive)
+          const isTrialSubscription =
+            storeData.subscriptionName &&
+            storeData.subscriptionName.toLowerCase().includes("trial");
+
+          if (hasPaidSubscription && !isTrialSubscription) {
+            // Show already subscribed view for paid subscriptions only
+            document.getElementById("upgrade-view").style.display = "none";
+            document
+              .getElementById("already-subscribed")
+              .classList.remove("hidden");
+
+            // Determine the plan name based on subscription ID
+            let planName = "Subscription";
+            if (storeData.subscriptionName) {
+              planName = storeData.subscriptionName;
+            } else if (storeData.subscriptionID) {
+              // Fallback to ID-based naming if name not provided
+              planName =
+                storeData.subscriptionID === 2
+                  ? "Basic"
+                  : storeData.subscriptionID === 3
+                  ? "Premium"
+                  : "Subscription";
+            }
+
+            document.getElementById(
+              "already-subscribed-message"
+            ).textContent = ` Your store is already subscribed to the ${planName} Plan.`;
+          } else {
+            // Show upgrade view for trial subscriptions or no subscription
+            document.getElementById("upgrade-view").style.display = "block";
+            document
+              .getElementById("already-subscribed")
+              .classList.add("hidden");
+
+            // If it's a trial, show a special message
+            if (isTrialSubscription) {
+              document.getElementById(
+                "store-info"
+              ).innerHTML = `Upgrading from Trial to a paid plan for <strong>${storeData.storeName}</strong>`;
+            } else {
+              document.getElementById(
+                "store-info"
+              ).innerHTML = `Upgrading subscription for <strong>${storeData.storeName}</strong>`;
+            }
+          }
+        } catch (error) {
+          document.getElementById(
+            "store-info"
+          ).innerHTML = `Error: ${error.message}`;
+          document.getElementById("upgrade-view").style.display = "none";
+        }
+      }
+
+      // Select plan
+      function selectPlan(plan) {
+        selectedPlan = plan;
+
+        // Update UI
+        if (plan === "basic") {
+          document.getElementById("basic-option").classList.add("active");
+          document
+            .getElementById("premium-option")
+            .classList.remove("active", "premium");
+          document.getElementById("basic-plan").classList.remove("hidden");
+          document.getElementById("premium-plan").classList.add("hidden");
+          document.getElementById("basic-button").classList.remove("hidden");
+          document.getElementById("premium-button").classList.add("hidden");
+        } else {
+          document.getElementById("basic-option").classList.remove("active");
+          document
+            .getElementById("premium-option")
+            .classList.add("active", "premium");
+          document.getElementById("basic-plan").classList.add("hidden");
+          document.getElementById("premium-plan").classList.remove("hidden");
+          document.getElementById("basic-button").classList.add("hidden");
+          document.getElementById("premium-button").classList.remove("hidden");
+        }
+      }
+
+      // Process payment
+      async function processPayment(plan) {
+        const loader = document.getElementById("loader");
+        const submitButton =
+          plan === "basic"
+            ? document.getElementById("basic-button")
+            : document.getElementById("premium-button");
+
+        loader.style.display = "block";
+        submitButton.disabled = true;
+
+        try {
+          // Mock payment processing delay
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+
+          // Determine endpoint based on plan
+          const endpoint =
+            plan === "basic" ? "complete-upgrade" : "premium-upgrade"; // Use different endpoints for different plans
+
+          // Send upgrade request to server
+          const response = await fetch(
+            `http://localhost:8082/api/subscription/${endpoint}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                token,
+                storeID,
+                subscriptionID: plan === "basic" ? 2 : 3, // 2 for basic, 3 for premium
+                paymentMethod: "card",
+                // Include mock payment details
+                paymentDetails: {
+                  last4: "4242",
+                  brand: "visa",
+                },
+              }),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to process payment");
+          }
+
+          // Update modal content
+          document.getElementById(
+            "modal-title"
+          ).textContent = `Subscription Upgraded to ${
+            plan === "basic" ? "Basic" : "Premium"
+          } Plan!`;
+          document.getElementById(
+            "modal-message"
+          ).textContent = `Your store has been successfully upgraded to the ${
+            plan === "basic" ? "Basic" : "Premium"
+          } Plan.`;
+          document.getElementById("modal-plan-name").textContent =
+            plan === "basic" ? "Basic Plan" : "Premium Plan";
+          document.getElementById("modal-plan-price").textContent =
+            plan === "basic" ? "Nu. 500/month" : "Nu. 1000/60 days";
+
+          // Show success modal
+          document.getElementById("success-modal").style.display = "flex";
+
+          // Store the upgraded plan in localStorage for post-upgrade display
+          localStorage.setItem("upgradedPlan", plan);
+          localStorage.setItem("upgradedStoreID", storeID);
+        } catch (error) {
+          showStatusMessage(`Error: ${error.message}`, "error");
+        } finally {
+          loader.style.display = "none";
+          submitButton.disabled = false;
+        }
+      }
+
+      // Close modal
+      function closeModal() {
+        document.getElementById("success-modal").style.display = "none";
+      }
+
+      // Show status message
+      function showStatusMessage(message, type) {
+        const statusElement = document.getElementById("status-message");
+        statusElement.textContent = message;
+        statusElement.classList.remove(
+          "hidden",
+          "status-success",
+          "status-error"
+        );
+        statusElement.classList.add(`status-${type}`);
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        const modal = document.getElementById("success-modal");
+        if (event.target === modal) {
+          modal.style.display = "none";
+        }
+      };
+
+      // Add this at the beginning of your script section
+      document.addEventListener("DOMContentLoaded", function () {
+        // Check if we just completed an upgrade
+        const upgradedPlan = localStorage.getItem("upgradedPlan");
+        const upgradedStoreID = localStorage.getItem("upgradedStoreID");
+
+        if (upgradedPlan && upgradedStoreID === storeID) {
+          // Show the already subscribed view
+          document.getElementById("upgrade-view").style.display = "none";
+          document
+            .getElementById("already-subscribed")
+            .classList.remove("hidden");
+
+          const planName = upgradedPlan === "basic" ? "Basic" : "Premium";
+
+          document.getElementById(
+            "already-subscribed-message"
+          ).textContent = `Your store is now subscribed to the ${planName} Plan.`;
+
+          // Clear the localStorage so this only happens once
+          localStorage.removeItem("upgradedPlan");
+          localStorage.removeItem("upgradedStoreID");
+        }
+      });
+    </script>
+  </body>
+</html>
